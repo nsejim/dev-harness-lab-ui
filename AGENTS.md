@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## UI conventions
+- Keep the screen palette, fonts, outcome colors, and shadows in `src/styles.css` semantic tokens, and use the shared Button for commands; this keeps the training workspace consistent across themes.
