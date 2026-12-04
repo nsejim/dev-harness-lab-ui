@@ -31,6 +31,19 @@ jobs:
           repository: nsejim/dev-harness-lab
           path: lab
 
+      - name: Use main's harness/ for non-harness branches
+        # A pull request must not be able to weaken its own checks (spec §4.23):
+        # unless it comes from the harness lane, the test, the lane map and the
+        # static build config are taken from the base branch, and anything the
+        # pull request added under harness/ is dropped.
+        if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'harness/')
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          rm -rf harness
+          git checkout "origin/$BASE_REF" -- harness
+          git status --short harness || true
+
       - name: Lane check
         id: lanes
         if: github.event_name == 'pull_request'
