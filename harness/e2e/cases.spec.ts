@@ -48,7 +48,7 @@ for (const c of cases) {
     for (const reason of c.expected.reasons) {
       await expect(page.getByTestId("reasons")).toContainText(reason);
     }
-    await expect(page.getByTestId("message")).not.toBeEmpty();
+    await expect(page.getByTestId("explanation")).not.toBeEmpty();
 
     expect(errors, "no errors in the page").toEqual([]);
   });
