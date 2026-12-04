@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { ArrowUpRight, ArrowRight, Check, ChevronDown, CircleDashed, FlaskConical, Wallet, CreditCard, Plus, ShieldCheck, X, Clock3 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/")({
-  head: () => ({ meta: [{ title: "Affordability lab" }, { name: "description", content: "Training app for affordability decisions (toy data)." }] }),
+  head: () => ({ meta: [{ title: "Affordability lab" }, { name: "description", content: "Training app for affordability decisions (toy data)." }, { property: "og:title", content: "Affordability lab" }, { property: "og:description", content: "Training app for affordability decisions (toy data)." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Index,
 });
 
@@ -15,10 +17,21 @@ const API = (import.meta.env["VITE_API_URL"] as string | undefined)?.replace(/\/
 const LIVE = API !== "";
 
 const badge: Record<string, string> = {
-  approve: "bg-emerald-100 text-emerald-800 ring-emerald-300",
-  decline: "bg-rose-100 text-rose-800 ring-rose-300",
-  refer: "bg-amber-100 text-amber-800 ring-amber-300",
+  approve: "bg-success-soft text-success",
+  decline: "bg-destructive-soft text-destructive",
+  refer: "bg-warning-soft text-warning",
 };
+
+function RatioGraphic({ ratio, decision }: { ratio: number | null; decision?: string }) {
+  const tone = decision === "decline" ? "text-destructive" : decision === "refer" ? "text-warning" : "text-primary";
+  return (
+    <svg viewBox="0 0 260 155" className="mx-auto w-full max-w-64" aria-hidden="true">
+      <path d="M 25 130 A 105 105 0 0 1 235 130" fill="none" stroke="currentColor" strokeWidth="16" strokeLinecap="round" className="text-muted" />
+      {ratio !== null && <path d="M 25 130 A 105 105 0 0 1 235 130" fill="none" stroke="currentColor" strokeWidth="16" strokeLinecap="round" pathLength="100" strokeDasharray={`${Math.min(Math.max(ratio * 100, 0), 100)} 100`} className={tone} />}
+      <path d="M 46 130 H 52 M 64 72 L 69 77 M 130 46 V 52 M 196 72 L 191 77 M 208 130 H 214" stroke="currentColor" strokeWidth="2" className="text-muted-foreground/40" />
+    </svg>
+  );
+}
 
 function Index() {
   const [cases, setCases] = useState<Case[]>([]);
@@ -81,82 +94,121 @@ function Index() {
     }
   };
 
-  const field = (k: keyof typeof f, label: string) => (
+  const field = (k: keyof typeof f, label: string, Icon: typeof Wallet) => (
     <label className="block">
-      <span className="text-xs font-medium uppercase tracking-wider text-slate-500">{label}</span>
-      <input
-        data-testid={k}
-        type="number"
-        inputMode="decimal"
-        value={f[k]}
-        onChange={(e) => edit(k, e.target.value)}
-        className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 font-mono text-slate-900 focus:border-indigo-500 focus:outline-hidden focus:ring-2 focus:ring-indigo-200"
-      />
+      <span className="mb-2.5 flex items-center gap-2 text-sm font-medium text-foreground"><Icon className="size-4 text-muted-foreground" />{label}</span>
+      <div className="relative">
+        <input
+          data-testid={k}
+          type="number"
+          inputMode="decimal"
+          placeholder="0.00"
+          value={f[k]}
+          onChange={(e) => edit(k, e.target.value)}
+          className="h-13 w-full rounded-md border border-input bg-background/50 px-4 pr-20 font-mono text-base text-foreground transition-colors placeholder:text-muted-foreground/50 focus:border-primary focus:bg-card focus:outline-hidden focus:ring-3 focus:ring-primary/10"
+        />
+        <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">/ month</span>
+      </div>
     </label>
   );
 
+  const DecisionIcon = result?.decision === "approve" ? Check : result?.decision === "decline" ? X : Clock3;
+
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-10">
-      <div className="mx-auto max-w-xl">
-        <header className="mb-6 flex items-center justify-between gap-3">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Affordability lab</h1>
-          <span className={`rounded-full px-3 py-1 text-xs font-semibold ${LIVE ? "bg-indigo-600 text-white" : "bg-slate-200 text-slate-700"}`}>
-            {LIVE ? "Live API" : "Mock data"}
-          </span>
-        </header>
-        <p className="mb-6 text-sm text-slate-500">Training tool. Invented rules, toy data.</p>
+    <div className="min-h-screen bg-background text-foreground">
+      <header className="border-b border-border bg-card">
+        <div className="mx-auto flex h-20 max-w-6xl items-center justify-between gap-4 px-5 sm:px-10">
+          <div className="flex items-center gap-3">
+            <span className="flex size-10 items-center justify-center rounded-md bg-primary text-primary-foreground"><FlaskConical className="size-5" strokeWidth={1.7} /></span>
+            <span className="text-base font-bold">Affordability<span className="font-normal text-muted-foreground"> / lab</span></span>
+          </div>
+          <span className="flex shrink-0 items-center gap-2 rounded-full border border-border px-3 py-1.5 text-xs font-medium text-muted-foreground"><span className="size-1.5 rounded-full bg-primary" />{LIVE ? "Live API" : "Mock data"}</span>
+        </div>
+      </header>
 
-        <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
-          <label className="block">
-            <span className="text-xs font-medium uppercase tracking-wider text-slate-500">Pick a reference case</span>
-            <select
-              data-testid="case-select"
-              value={caseId}
-              onChange={(e) => pick(e.target.value)}
-              className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-slate-900"
-            >
-              <option value="">— Custom —</option>
-              {cases.map((c) => (
-                <option key={c.id} value={c.id}>{c.id} (expected: {c.expected.decision})</option>
-              ))}
-            </select>
-          </label>
-          {field("income", "Monthly income")}
-          {field("debts", "Monthly debts")}
-          {field("payment", "New loan payment")}
-          <button
-            data-testid="decide"
-            onClick={decide}
-            disabled={busy}
-            className="w-full rounded-md bg-indigo-600 px-4 py-2.5 font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
-          >
-            {busy ? "Deciding…" : "Decide"}
-          </button>
-          {msg && <p role="alert" className="text-sm text-rose-700">{msg}</p>}
-        </section>
+      <main className="mx-auto max-w-6xl px-5 pb-10 pt-10 sm:px-10 sm:pt-14">
+        <div className="mb-8 flex items-start justify-between gap-4 sm:mb-10">
+          <div>
+            <p className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase text-muted-foreground"><span className="h-px w-5 bg-primary" />Decision workspace</p>
+            <h1 className="text-3xl font-semibold sm:text-4xl">Affordability lab<span className="text-primary">.</span></h1>
+            <p className="mt-3 text-sm text-muted-foreground">Training tool. Invented rules, toy data.</p>
+          </div>
+          <span className="hidden items-center gap-2 pt-9 text-xs text-muted-foreground sm:flex"><ShieldCheck className="size-4" />Training environment</span>
+        </div>
 
-        {result && (
-          <section className="mt-6 space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
-            <div className="flex items-center justify-between">
-              <span data-testid="decision" className={`rounded-full px-3 py-1 text-sm font-bold uppercase ring-1 ${badge[result.decision] ?? "bg-slate-100 text-slate-800 ring-slate-300"}`}>
-                {result.decision}
-              </span>
-              <span className="text-right">
-                <span className="block text-xs uppercase tracking-wider text-slate-500">Ratio</span>
-                <span data-testid="ratio" className="font-mono text-2xl font-semibold text-slate-900">
-                  {result.ratio == null ? "—" : `${(result.ratio * 100).toFixed(1)}%`}
-                </span>
-              </span>
+        <div className="grid items-stretch gap-6 lg:grid-cols-[1.08fr_1fr]">
+          <section className="overflow-hidden rounded-lg border border-border bg-card shadow-panel">
+            <div className="flex items-center justify-between border-b border-border px-6 py-5 sm:px-8">
+              <h2 className="text-base font-semibold">Financial details</h2>
+              <span className="font-mono text-xs text-muted-foreground">01 / INPUT</span>
             </div>
-            <div data-testid="reasons" className="flex flex-wrap gap-2">
-              {result.reasons.map((r) => (
-                <span key={r} className="rounded-md bg-slate-100 px-2 py-1 font-mono text-xs text-slate-700">{r}</span>
-              ))}
+            <div className="space-y-6 p-6 sm:p-8">
+              <label className="block">
+                <span className="mb-2.5 block text-sm font-medium">Pick a reference case</span>
+                <div className="relative">
+                  <select data-testid="case-select" value={caseId} onChange={(e) => pick(e.target.value)} className="h-12 w-full appearance-none rounded-md border border-input bg-background/50 pl-4 pr-10 text-sm text-foreground focus:border-primary focus:outline-hidden focus:ring-3 focus:ring-primary/10">
+                    <option value="">— Custom —</option>
+                    {cases.map((c) => <option key={c.id} value={c.id}>{c.id} (expected: {c.expected.decision})</option>)}
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-4 top-4 size-4 text-muted-foreground" />
+                </div>
+              </label>
+              <div className="h-px bg-border" />
+              {field("income", "Monthly income", Wallet)}
+              {field("debts", "Monthly debts", CreditCard)}
+              {field("payment", "New loan payment", Plus)}
+              <Button data-testid="decide" onClick={decide} disabled={busy} className="h-13 w-full justify-between px-5 text-sm font-semibold shadow-none">
+                {busy ? "Deciding…" : "Decide"}<ArrowRight className="size-4" />
+              </Button>
+              {msg && <p role="alert" className="text-sm text-destructive">{msg}</p>}
             </div>
-            <p data-testid="explanation" className="text-sm text-slate-700">{result.explanation}</p>
           </section>
-        )}
-      </div>
-    </main>
+
+          <section aria-live="polite" className="flex min-h-120 flex-col overflow-hidden rounded-lg border border-border bg-card shadow-panel">
+            <div className="flex items-center justify-between border-b border-border px-6 py-5 sm:px-8">
+              <h2 className="text-base font-semibold">Decision summary</h2>
+              <span className="font-mono text-xs text-muted-foreground">02 / RESULT</span>
+            </div>
+            {result ? (
+              <div className="result-enter flex flex-1 flex-col p-6 sm:p-8">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-xs text-muted-foreground">Assessment complete</span>
+                  <span data-testid="decision" className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold uppercase ${badge[result.decision] ?? "bg-muted text-foreground"}`}><DecisionIcon className="size-3.5" />{result.decision}</span>
+                </div>
+                <div className="relative mx-auto my-7 w-full max-w-64">
+                  <RatioGraphic ratio={result.ratio} decision={result.decision} />
+                  <div className="absolute inset-x-0 bottom-4 text-center">
+                    <span data-testid="ratio" className="block font-mono text-4xl font-medium">{result.ratio == null ? "—" : `${(result.ratio * 100).toFixed(1)}%`}</span>
+                    <span className="mt-2 block text-xs text-muted-foreground">Debt-to-income ratio</span>
+                  </div>
+                </div>
+                <div className="border-t border-border pt-6">
+                  <h3 className="mb-3 text-xs font-semibold uppercase text-muted-foreground">Reason codes</h3>
+                  <div data-testid="reasons" className="flex flex-wrap gap-2">
+                    {result.reasons.map((r) => <span key={r} className="max-w-full break-all rounded border border-border bg-background px-2.5 py-1.5 font-mono text-[11px] text-muted-foreground">{r}</span>)}
+                  </div>
+                  <p data-testid="explanation" className="mt-5 text-sm leading-7 text-foreground">{result.explanation}</p>
+                </div>
+                <div className="mt-auto flex items-center gap-2 pt-8 text-xs text-muted-foreground"><ShieldCheck className="size-3.5" />Training assessment only</div>
+              </div>
+            ) : (
+              <div className="flex flex-1 flex-col items-center justify-center px-6 py-12 text-center">
+                <div className="relative mb-6 w-full max-w-56 opacity-60">
+                  <RatioGraphic ratio={null} />
+                  <CircleDashed className="absolute bottom-5 left-1/2 size-9 -translate-x-1/2 text-muted-foreground" strokeWidth={1.3} />
+                </div>
+                <h3 className="text-base font-medium">Awaiting assessment</h3>
+                <p className="mt-2 text-sm text-muted-foreground">No decision yet</p>
+                <div className="mt-8 flex items-center gap-2 text-xs text-muted-foreground"><span className="size-1.5 rounded-full bg-border" />Ready when you are</div>
+              </div>
+            )}
+          </section>
+        </div>
+        <footer className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5 text-xs text-muted-foreground">
+          <span className="flex items-center gap-2"><FlaskConical className="size-3.5" />Toy data. Not financial advice.</span>
+          <span className="flex items-center gap-1.5">Affordability lab<ArrowUpRight className="size-3.5" /></span>
+        </footer>
+      </main>
+    </div>
   );
 }
