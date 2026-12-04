@@ -1,0 +1,6 @@
+{
+  "lanes": [
+    {"name": "ui", "branches": ["lovable", "lovable-sync", "lovable-fallback"], "paths": ["*"], "except": [".github/", "harness/"]},
+    {"name": "harness", "branches": ["harness/"], "paths": ["*"]}
+  ]
+}

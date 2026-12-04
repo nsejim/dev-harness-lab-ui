@@ -1,0 +1,41 @@
+# Every push by Lovable opens (or keeps) a pull request into main, so Lovable's
+# work goes through the same checks as everyone else's (spec 0001, step 8).
+# The pull request is opened with the harness app's token: one opened with
+# GITHUB_TOKEN would not start the checks (spec §4.10).
+name: lovable-pr
+
+on:
+  push:
+    branches: [lovable, lovable-sync, lovable-fallback]
+
+permissions:
+  contents: read
+
+jobs:
+  open:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Mint a token from the harness app
+        id: app
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ vars.HARNESS_APP_ID }}
+          private-key: ${{ secrets.HARNESS_APP_PRIVATE_KEY }}
+
+      - name: Open the pull request if there is none
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          ahead=$(git rev-list --count "origin/main..origin/$BRANCH")
+          [ "$ahead" -gt 0 ] || { echo "$BRANCH has nothing that main lacks"; exit 0; }
+          open=$(gh pr list --head "$BRANCH" --base main --state open --json number --jq 'length')
+          [ "$open" -eq 0 ] || { echo "pull request already open"; exit 0; }
+          gh pr create --head "$BRANCH" --base main \
+            --title "Lovable: changes from $BRANCH" \
+            --body "Opened by the harness for Lovable's \`$BRANCH\` branch. It merges by itself (merge commit) once \`ui-harness\` is green."
