@@ -23,6 +23,8 @@ for (const c of cases) {
     page.on("console", (m) => m.type() === "error" && errors.push(`console: ${m.text()}`));
 
     await page.goto("/");
+    await page.waitForLoadState("networkidle");
+    expect(errors, "the page must load without errors").toEqual([]);
     await expect(page.getByText("Live API"), "UI must run against the live API").toBeVisible();
 
     const select = page.getByTestId("case-select");
