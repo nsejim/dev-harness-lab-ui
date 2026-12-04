@@ -1,0 +1,11 @@
+{
+  "name": "dev-harness-lab-ui-harness",
+  "private": true,
+  "description": "Harness-owned browser test for the UI (spec 0001, step 8). Separate from Lovable's dependencies.",
+  "scripts": {
+    "e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2"
+  }
+}

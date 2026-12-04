@@ -1,0 +1,150 @@
+# The UI's required check (spec 0001, step 8). Same harness as the engine repo:
+# it checks out dev-harness-lab and uses its lane checker, contract and engine.
+name: ui-harness
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: ui-harness-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ui-harness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check out the harness (dev-harness-lab@main)
+        uses: actions/checkout@v4
+        with:
+          repository: nsejim/dev-harness-lab
+          path: lab
+
+      - name: Lane check
+        id: lanes
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -o pipefail
+          python3 lab/harness/vv.py lanes "$HEAD_REF" "origin/$BASE_REF" --map harness/lanes.json | tee "$RUNNER_TEMP/lanes.txt"
+
+      - name: Mock data vs contract and engine
+        id: mocks
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python3 lab/harness/vv.py mocks --cases public/mock/cases.json --decisions public/mock/decisions.json | tee "$RUNNER_TEMP/mocks.txt"
+
+      - name: Start the engine API
+        run: |
+          docker build -q -t dev-harness-lab:ci -f lab/deploy/Dockerfile lab >/dev/null
+          docker run -d --name api -p 8000:8000 dev-harness-lab:ci serve --port 8000
+          for i in $(seq 1 30); do curl -fsS localhost:8000/health && exit 0; sleep 1; done
+          docker logs api; exit 1
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+
+      - name: Install
+        run: bun install --frozen-lockfile
+
+      - name: Lovable's own tests
+        id: unit
+        continue-on-error: true
+        run: bun run test
+
+      - name: Build (static, against the live API)
+        id: build
+        continue-on-error: true
+        env:
+          VITE_API_URL: http://localhost:8000
+        run: bunx vite build --config harness/vite.static.config.ts && test -f .output/public/index.html
+
+      - name: Browser test on the reference cases
+        id: e2e
+        continue-on-error: true
+        env:
+          UI_URL: http://localhost:4173
+          LAB_DIR: ${{ github.workspace }}/lab
+        run: |
+          set -o pipefail
+          [ "${{ steps.build.outcome }}" = success ] || { echo "no build to test" | tee "$RUNNER_TEMP/e2e.txt"; exit 1; }
+          (python3 -m http.server 4173 -d .output/public >/dev/null 2>&1 &)
+          cd harness
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium >/dev/null
+          npx playwright test 2>&1 | tee "$RUNNER_TEMP/e2e.txt"
+
+      - name: Keep traces of failed browser tests
+        if: steps.e2e.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-traces
+          path: harness/test-results/
+          if-no-files-found: ignore
+
+      - name: Post results on the pull request
+        if: always() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          mark() { case "$1" in success) echo "✅";; failure) echo "❌";; *) echo "➖ $1";; esac; }
+          marker='<!-- ui-harness -->'
+          body="$RUNNER_TEMP/body.md"
+          {
+            echo "$marker"
+            echo "### ui-harness"
+            echo
+            echo "| Check | Result |"
+            echo "|---|---|"
+            echo "| Lane | $(mark '${{ steps.lanes.outcome }}') |"
+            echo "| Mock data = contract + engine | $(mark '${{ steps.mocks.outcome }}') |"
+            echo "| Lovable's own tests | $(mark '${{ steps.unit.outcome }}') |"
+            echo "| Static build | $(mark '${{ steps.build.outcome }}') |"
+            echo "| Browser test, 4 reference cases vs live engine | $(mark '${{ steps.e2e.outcome }}') |"
+            echo
+            echo '```'
+            cat "$RUNNER_TEMP/lanes.txt" "$RUNNER_TEMP/mocks.txt" 2>/dev/null
+            echo '```'
+            echo '<details><summary>Browser test output</summary>'
+            echo
+            echo '```'
+            tail -60 "$RUNNER_TEMP/e2e.txt" 2>/dev/null | grep -v '^npm notice' | cut -c1-240
+            echo '```'
+            echo '</details>'
+            echo
+            echo "<sub>head ${SHA:0:7} · scored $(date -u +%Y-%m-%dT%H:%M:%SZ) · run ${{ github.run_id }}</sub>"
+          } > "$body"
+          id=$(gh api "repos/$REPO/issues/$PR/comments" --paginate \
+                 --jq ".[] | select(.body | startswith(\"$marker\")) | .id" | head -1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$id" -F "body=@$body" >/dev/null
+          else
+            gh api "repos/$REPO/issues/$PR/comments" -F "body=@$body" >/dev/null
+          fi
+
+      - name: Verdict
+        if: always()
+        run: |
+          echo "lanes ${{ steps.lanes.outcome }} · mocks ${{ steps.mocks.outcome }} · unit ${{ steps.unit.outcome }} · build ${{ steps.build.outcome }} · e2e ${{ steps.e2e.outcome }}"
+          [ "${{ steps.lanes.outcome }}" != failure ] && [ "${{ steps.mocks.outcome }}" = success ] \
+            && [ "${{ steps.unit.outcome }}" = success ] && [ "${{ steps.build.outcome }}" = success ] \
+            && [ "${{ steps.e2e.outcome }}" = success ]

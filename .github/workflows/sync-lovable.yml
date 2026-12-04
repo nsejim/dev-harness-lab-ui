@@ -1,0 +1,49 @@
+# After every merge to main, bring Lovable's branch up to date, so that it
+# carries the harness workflows (GitHub runs a push workflow only if the file is
+# on the pushed branch) and Lovable edits on top of what is live.
+# Fast-forward when Lovable has nothing pending; otherwise a merge commit.
+# Never a rebase or force push (Lovable's docs, spec §4.19).
+name: sync-lovable
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-lovable
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Mint a token from the harness app
+        id: app
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ vars.HARNESS_APP_ID }}
+          private-key: ${{ secrets.HARNESS_APP_PRIVATE_KEY }}
+
+      - uses: actions/checkout@v4
+        with:
+          ref: lovable
+          fetch-depth: 0
+          token: ${{ steps.app.outputs.token }}
+
+      - name: Merge main into lovable
+        run: |
+          git config user.name "dev-harness-lab harness"
+          git config user.email "harness@users.noreply.github.com"
+          if git merge-base --is-ancestor origin/main HEAD; then
+            echo "lovable already contains main"; exit 0
+          fi
+          if git merge --ff-only origin/main; then
+            echo "fast-forwarded lovable to main"
+          else
+            git merge --no-edit -m "Merge main into lovable (harness sync)" origin/main
+          fi
+          git push origin HEAD:lovable
