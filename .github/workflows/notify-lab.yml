@@ -1,0 +1,34 @@
+# After every merge to main, tell dev-harness-lab so it republishes the site
+# with this UI (spec 0001, D7). GITHUB_TOKEN cannot reach another repository,
+# so the harness app's token is minted for dev-harness-lab.
+name: notify-lab
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Mint a token for dev-harness-lab
+        id: app
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ vars.HARNESS_APP_ID }}
+          private-key: ${{ secrets.HARNESS_APP_PRIVATE_KEY }}
+          owner: nsejim
+          repositories: dev-harness-lab
+
+      - name: Send ui-merged
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: |
+          gh api repos/nsejim/dev-harness-lab/dispatches \
+            -f event_type=ui-merged \
+            -F "client_payload[sha]=$GITHUB_SHA"
+          echo "dispatched ui-merged for $GITHUB_SHA"
