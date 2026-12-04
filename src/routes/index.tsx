@@ -7,7 +7,8 @@ export const Route = createFileRoute("/")({
 });
 
 type Input = { monthly_income: number; monthly_debts: number; new_loan_payment: number };
-type Case = { id: string; input: Input; expected: string };
+type Expected = { decision: string; ratio: number | null; reasons: string[] };
+type Case = { id: string; input: Input; expected: Expected };
 type Result = { decision: string; ratio: number | null; reasons: string[]; explanation: string };
 
 const API = (import.meta.env["VITE_API_URL"] as string | undefined)?.replace(/\/$/, "") || "";
@@ -116,7 +117,7 @@ function Index() {
             >
               <option value="">— Custom —</option>
               {cases.map((c) => (
-                <option key={c.id} value={c.id}>{c.id} (expected: {c.expected})</option>
+                <option key={c.id} value={c.id}>{c.id} (expected: {c.expected.decision})</option>
               ))}
             </select>
           </label>

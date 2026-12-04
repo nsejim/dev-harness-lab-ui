@@ -1,6 +1,6 @@
 [
-  {"id":"c01-comfortable","input":{"monthly_income":4000,"monthly_debts":500,"new_loan_payment":400},"expected":"approve"},
-  {"id":"c02-stretched","input":{"monthly_income":3000,"monthly_debts":900,"new_loan_payment":600},"expected":"decline"},
-  {"id":"c03-at-limit","input":{"monthly_income":2500,"monthly_debts":475,"new_loan_payment":400},"expected":"approve"},
-  {"id":"c04-no-income","input":{"monthly_income":0,"monthly_debts":200,"new_loan_payment":300},"expected":"refer"}
+  {"id":"c01-comfortable","input":{"monthly_income":4000,"monthly_debts":500,"new_loan_payment":400},"expected":{"decision":"approve","ratio":0.225,"reasons":["RATIO_WITHIN_LIMIT"]}},
+  {"id":"c02-stretched","input":{"monthly_income":3000,"monthly_debts":900,"new_loan_payment":600},"expected":{"decision":"decline","ratio":0.5,"reasons":["RATIO_OVER_LIMIT"]}},
+  {"id":"c03-at-limit","input":{"monthly_income":2500,"monthly_debts":475,"new_loan_payment":400},"expected":{"decision":"approve","ratio":0.35,"reasons":["RATIO_WITHIN_LIMIT"]}},
+  {"id":"c04-no-income","input":{"monthly_income":0,"monthly_debts":200,"new_loan_payment":300},"expected":{"decision":"refer","ratio":null,"reasons":["NO_INCOME"]}}
 ]
