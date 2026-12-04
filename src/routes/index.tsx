@@ -2,14 +2,14 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
 export const Route = createFileRoute("/")({
-  head: () => ({ meta: [{ title: "Affordability lab" }, { name: "description", content: "Training app for affordability decisions (toy data)." }] }),
+  head: () => ({ meta: [{ title: "Affordability lab" }, { name: "description", content: "Training app for affordability decisions (toy data)." }, { property: "og:title", content: "Affordability lab" }, { property: "og:description", content: "Training app for affordability decisions (toy data)." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Index,
 });
 
 type Input = { monthly_income: number; monthly_debts: number; new_loan_payment: number };
 type Expected = { decision: string; ratio: number | null; reasons: string[] };
 type Case = { id: string; input: Input; expected: Expected };
-type Result = { decision: string; ratio: number | null; reasons: string[]; explanation: string };
+type Result = { decision: string; ratio: number | null; reasons: string[]; message: string };
 
 const API = (import.meta.env["VITE_API_URL"] as string | undefined)?.replace(/\/$/, "") || "";
 const LIVE = API !== "";
@@ -153,7 +153,7 @@ function Index() {
                 <span key={r} className="rounded-md bg-slate-100 px-2 py-1 font-mono text-xs text-slate-700">{r}</span>
               ))}
             </div>
-            <p data-testid="explanation" className="text-sm text-slate-700">{result.explanation}</p>
+            <p data-testid="message" className="text-sm text-slate-700">{result.message}</p>
           </section>
         )}
       </div>

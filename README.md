@@ -10,7 +10,7 @@ Button "Decide". Result card: decision (approve / decline / refer) as a
 
 coloured badge, ratio as a percentage (or "—" if none), the reason codes as
 
-chips, and the explanation text.
+chips, and the message text.
 
 Data:
 
@@ -20,7 +20,7 @@ Data:
 
   POST {VITE_API_URL}/decide with {monthly_income, monthly_debts, new_loan_payment}
 
-    → {decision, ratio, reasons, explanation}
+    → {decision, ratio, reasons, message}
 
   Use exactly these field names.
 
@@ -44,7 +44,7 @@ Create those two mock files with these four cases:
 
 Add these test ids: data-testid="case-select", "income", "debts", "payment",
 
-"decide", "decision", "ratio", "reasons", "explanation".
+"decide", "decision", "ratio", "reasons", "message".
 
 Show a small "Mock data" or "Live API" label so it is clear which is in use.
 
