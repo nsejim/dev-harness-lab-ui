@@ -70,5 +70,13 @@
       "NO_INCOME"
     ],
     "explanation": "Referred for review: no monthly income was given, so the ratio cannot be computed. Reasons: NO_INCOME."
+  },
+  "c10-no-codes": {
+    "decision": "approve",
+    "ratio": 0.225,
+    "reasons": [
+      "RATIO_WITHIN_LIMIT"
+    ],
+    "explanation": "Approved: your monthly commitments would be 22.5% of your income, within the limit. Reasons: RATIO_WITHIN_LIMIT."
   }
 }
