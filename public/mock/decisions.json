@@ -5,7 +5,7 @@
     "reasons": [
       "RATIO_WITHIN_LIMIT"
     ],
-    "explanation": "Approved: your monthly commitments would be 22.5% of your income, within the limit. Reasons: RATIO_WITHIN_LIMIT."
+    "explanation": "Approved: your monthly commitments would be 22.5% of your income, within the limit."
   },
   "c02-stretched": {
     "decision": "decline",
@@ -13,7 +13,7 @@
     "reasons": [
       "RATIO_OVER_LIMIT"
     ],
-    "explanation": "Declined: your monthly commitments would be 50.0% of your income, over the limit. Reasons: RATIO_OVER_LIMIT."
+    "explanation": "Declined: your monthly commitments would be 50.0% of your income, over the limit."
   },
   "c03-at-limit": {
     "decision": "approve",
@@ -21,7 +21,7 @@
     "reasons": [
       "RATIO_WITHIN_LIMIT"
     ],
-    "explanation": "Approved: your monthly commitments would be 35.0% of your income, within the limit. Reasons: RATIO_WITHIN_LIMIT."
+    "explanation": "Approved: your monthly commitments would be 35.0% of your income, within the limit."
   },
   "c04-no-income": {
     "decision": "refer",
@@ -29,7 +29,7 @@
     "reasons": [
       "NO_INCOME"
     ],
-    "explanation": "Referred for review: no monthly income was given, so the ratio cannot be computed. Reasons: NO_INCOME."
+    "explanation": "Referred for review: no monthly income was given, so the ratio cannot be computed."
   },
   "c05-far-over": {
     "decision": "decline",
@@ -37,7 +37,7 @@
     "reasons": [
       "RATIO_OVER_LIMIT"
     ],
-    "explanation": "Declined: your monthly commitments would be 70.0% of your income, over the limit. Reasons: RATIO_OVER_LIMIT."
+    "explanation": "Declined: your monthly commitments would be 70.0% of your income, over the limit."
   },
   "c06-negative-income": {
     "decision": "refer",
@@ -45,7 +45,7 @@
     "reasons": [
       "NO_INCOME"
     ],
-    "explanation": "Referred for review: no monthly income was given, so the ratio cannot be computed. Reasons: NO_INCOME."
+    "explanation": "Referred for review: no monthly income was given, so the ratio cannot be computed."
   },
   "c07-just-over": {
     "decision": "decline",
@@ -53,7 +53,7 @@
     "reasons": [
       "RATIO_OVER_LIMIT"
     ],
-    "explanation": "Declined: your monthly commitments would be 35.1% of your income, over the limit. Reasons: RATIO_OVER_LIMIT."
+    "explanation": "Declined: your monthly commitments would be 35.1% of your income, over the limit."
   },
   "c08-income-not-quoted": {
     "decision": "approve",
@@ -61,7 +61,7 @@
     "reasons": [
       "RATIO_WITHIN_LIMIT"
     ],
-    "explanation": "Approved: your monthly commitments would be 30.8% of your income, within the limit. Reasons: RATIO_WITHIN_LIMIT."
+    "explanation": "Approved: your monthly commitments would be 30.8% of your income, within the limit."
   },
   "c09-missing-income": {
     "decision": "refer",
@@ -69,7 +69,7 @@
     "reasons": [
       "NO_INCOME"
     ],
-    "explanation": "Referred for review: no monthly income was given, so the ratio cannot be computed. Reasons: NO_INCOME."
+    "explanation": "Referred for review: no monthly income was given, so the ratio cannot be computed."
   },
   "c10-no-codes": {
     "decision": "approve",
@@ -77,6 +77,6 @@
     "reasons": [
       "RATIO_WITHIN_LIMIT"
     ],
-    "explanation": "Approved: your monthly commitments would be 22.5% of your income, within the limit. Reasons: RATIO_WITHIN_LIMIT."
+    "explanation": "Approved: your monthly commitments would be 22.5% of your income, within the limit."
   }
 }
