@@ -148,5 +148,24 @@
         "declined"
       ]
     }
+  },
+  {
+    "id": "c10-no-codes",
+    "input": {
+      "monthly_income": 4000,
+      "monthly_debts": 500,
+      "new_loan_payment": 400
+    },
+    "expected": {
+      "decision": "approve",
+      "ratio": 0.225,
+      "reasons": [
+        "RATIO_WITHIN_LIMIT"
+      ],
+      "must_not_say": [
+        "RATIO_",
+        "NO_INCOME"
+      ]
+    }
   }
 ]
