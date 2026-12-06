@@ -16,6 +16,10 @@ type Result = { decision: string; ratio: number | null; reasons: string[]; expla
 const API = (import.meta.env["VITE_API_URL"] as string | undefined)?.replace(/\/$/, "") || "";
 const LIVE = API !== "";
 
+// Built from BASE_URL so the mock files resolve both at the domain root (the
+// preview) and under a sub-path such as /dev-harness-lab/.
+const BASE = import.meta.env.BASE_URL;
+
 const badge: Record<string, string> = {
   approve: "bg-success-soft text-success",
   decline: "bg-destructive-soft text-destructive",
@@ -45,9 +49,9 @@ function Index() {
   useEffect(() => {
     (async () => {
       try {
-        const r = await fetch(LIVE ? `${API}/cases` : "/mock/cases.json");
+        const r = await fetch(LIVE ? `${API}/cases` : `${BASE}mock/cases.json`);
         setCases(await r.json());
-        if (!LIVE) setDecisions(await (await fetch("/mock/decisions.json")).json());
+        if (!LIVE) setDecisions(await (await fetch(`${BASE}mock/decisions.json`)).json());
       } catch {
         setMsg("Could not load reference cases.");
       }
